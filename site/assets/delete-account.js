@@ -1,11 +1,14 @@
-// The deletion request form: no server. The person types their school's code, which is checked against that one
-// school's directory entry (/directory/<code>.json, so unlisted schools work too); nothing on this page lists or
-// suggests schools. The request is written as an email (mailto:) to Scoolyz, with the same text shown to copy for
-// anyone whose phone has no mail app set up. The page's own words come from <script type="application/json" id="strings">.
+// The deletion request form: no server of its own. The person types their school's code, which is looked up one
+// code at a time, as the apps do (the Scoolyz Control Center); nothing on this page lists or suggests schools, and
+// no list of schools exists. The request is written as an email (mailto:) to Scoolyz, with the same text shown to
+// copy for anyone whose phone has no mail app set up. The page's own words come from
+// <script type="application/json" id="strings">.
 
 const TO = 'haidarmortada30@gmail.com';
-// The same rule as build.mjs: 2 to 32 of a-z, 0-9 and -.
+// The apps' rule: 2 to 32 of a-z, 0-9 and -.
 const CODE = /^[a-z0-9-]{2,32}$/;
+// Locally (serve.mjs) the same lookup is answered from schools.dev.json.
+const LOOKUP = location.hostname.endsWith('scoolyz.com') ? 'https://manage.scoolyz.com/api/v1/schools/' : '/api/v1/schools/';
 const strings = JSON.parse(document.getElementById('strings').textContent);
 
 const form = document.getElementById('request');
@@ -26,7 +29,7 @@ async function lookUp(code) {
     result = { status: 'unknown' };
   } else {
     try {
-      const response = await fetch(`/directory/${encodeURIComponent(code)}.json`, { cache: 'no-cache' });
+      const response = await fetch(`${LOOKUP}${encodeURIComponent(code)}`, { cache: 'no-cache' });
       if (response.ok) {
         const entry = await response.json();
         result = { status: 'ok', name: entry.name || code };

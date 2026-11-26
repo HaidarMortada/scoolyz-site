@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check schools.json and the build
+      - name: Check the site and the build
         run: node --test test/build.test.mjs
       - name: Build
         run: node build.mjs

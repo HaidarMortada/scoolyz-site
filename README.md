@@ -1,42 +1,25 @@
 # scoolyz.com
 
-The public site of Scoolyz, published by GitHub Pages: the **school directory** the apps read, the **privacy
-policy**, the **terms of use**, the **account deletion** page, a home page, and the Windows app's releases. This
-repository is public and holds no secrets and no app source code (that is in the private SIMS repository).
+The public site of Scoolyz, published by GitHub Pages: the **privacy policy**, the **terms of use**, the **account
+deletion** page, a home page, and the Windows app's releases. This repository is public and holds no secrets, no
+app source code (that is in the private SIMS repository) and **no list of schools**.
 
 | Path | What |
 |---|---|
-| `schools.json` | **The one file to edit to add a school** |
 | `site/` | The pages, published as they are (`/`, `/ar/`, `/privacy/`, `/privacy/ar/`, `/terms/`, `/terms/ar/`, `/delete-account/`, `/delete-account/ar/`, `/404.html`) |
-| `site/logos/` | School logos (`logos/<code>.png`, referenced from `schools.json`) |
 | `site/updates/` | Windows releases: `latest.json`, the installer, its `.sig` (none yet) |
-| `build.mjs` | Builds `_site/`: the pages + `/directory/<code>.json` + `/directory/index.json` + `/download/windows/` |
-| `test/build.test.mjs` | Checks `schools.json` and the build (`node --test test/build.test.mjs`) |
+| `build.mjs` | Builds `_site/`: the pages + `/download/windows/` |
+| `test/build.test.mjs` | Checks the site and the build (`node --test test/build.test.mjs`) |
 | `serve.mjs` | A local stand-in for testing the apps (`node build.mjs --dev && node serve.mjs`) |
+| `schools.dev.json` | Local test schools for `serve.mjs` only (never a real school) |
 | `.github/workflows/pages.yml` | Test, build and publish on every push to `main` |
 
-## Add a school
+## Schools are not listed here
 
-1. Make sure `https://<code>.scoolyz.com` answers (a DNS record for it pointing at the school's server, below).
-2. Add it to `schools.json`:
-
-   ```json
-   {
-     "code": "lycee-example",
-     "name": "Lycée Example",
-     "name_ar": "ثانوية المثال",
-     "url": "https://lycee-example.scoolyz.com",
-     "logo": "logos/lycee-example.png"
-   }
-   ```
-
-   `code`: 2–32 of a–z, 0–9, `-`; never reuse one. `url`: `https://<something>.scoolyz.com` only. `logo` (optional):
-   put the PNG in `site/logos/`. Optional `min_mobile_version` / `min_desktop_version` (`x.y.z`) send older apps
-   to update. Optional `"unlisted": true` (a boolean, default `false`): the school still gets its own
-   `/directory/<code>.json`, so typing its exact code or scanning its QR works, but it is left out of
-   `/directory/index.json`, the list the apps search by name, so it cannot be found by browsing or name search.
-3. Commit and push to `main`. The workflow checks the file; if it finds a mistake it fails, says which line, and
-   the live site stays as it was. After about a minute the school can be found in the apps.
+The apps find a school by its **code only**, one code at a time, from the Scoolyz Control Center
+(`https://manage.scoolyz.com/api/v1/schools/<code>`). A school is added and published there (its Directory tab).
+Nothing public lists which schools use Scoolyz: no file in this repository, no page of the site. Never add school
+names, codes or logos here.
 
 ## First-time setup (once)
 
@@ -63,7 +46,7 @@ repository is public and holds no secrets and no app source code (that is in the
 hPanel → **Domains → scoolyz.com → DNS / Nameservers → DNS records**.
 
 **Remove** the parking records for the apex and `www` (an `A @` to 2.57.91.91 or similar, and a `CNAME www` to a
-parking host). **Do not touch** the records of the schools (`demo`, `alzahraa`, …) or any MX (email) records.
+parking host). **Do not touch** the schools' records (`<code>` names) or any MX (email) records.
 
 **Add:**
 
@@ -80,16 +63,14 @@ parking host). **Do not touch** the records of the schools (`demo`, `alzahraa`, 
 | CNAME | www | haidarmortada.github.io | 3600 |
 | TXT | _github-pages-challenge-HaidarMortada | (the value GitHub shows in step 1.4) | 3600 |
 
-**Schools stay on their own servers:** `demo` → A 2.24.56.129 (as today), `alzahraa` → A (Al Zahraa's server's
-IP). If there is a wildcard `*` record pointing at parking, delete it, so a mistyped school name doesn't land on
-a parking page.
+**Schools stay on their own servers:** each school's name points at its own server. If there is a wildcard `*`
+record pointing at parking, delete it, so a mistyped school name doesn't land on a parking page.
 
 Check (a few minutes to an hour later):
 
 ```bash
 nslookup scoolyz.com                                    # the four 185.199.x.153 addresses
-curl -I https://scoolyz.com/directory/demo.json         # 200, content-type: application/json
-curl -I https://scoolyz.com/directory/nope.json         # 404
+curl -I https://scoolyz.com/privacy/                    # 200
 ```
 
 ## The deletion request form: how requests arrive
@@ -97,10 +78,9 @@ curl -I https://scoolyz.com/directory/nope.json         # 404
 `/delete-account/` has a form that writes the request as an **email** (a `mailto:` link) to haidarmortada30@gmail.com,
 and shows the same text to copy when the phone has no mail app set up. There is no server.
 
-The person types their **school code**. The page checks it against that one school's `directory/<code>.json`, so
-unlisted schools work too, and says "We couldn't find that school code" otherwise. Nothing on the site lists or
-suggests schools: no page fetches `directory/index.json` (it is for the apps' name search), and `/directory/` itself
-is a plain page. Without a code, the school's name goes in the notes.
+The person types their **school code**. The page looks that one code up, as the apps do
+(`https://manage.scoolyz.com/api/v1/schools/<code>`), and says "We couldn't find that school code" otherwise.
+Nothing on the site lists or suggests schools. Without a code, the school's name goes in the notes.
 
 - **Good:** no backend and no third party; requests land in your inbox with the sender's address to reply to.
 - **Less good:** it depends on the visitor's mail app (the copy-paste fallback covers that), and spam bots can find
@@ -124,7 +104,8 @@ always forwards to the installer in `latest.json`.
 ## Local testing with the apps
 
 ```bash
-node build.mjs --dev && node serve.mjs    # schools.dev.json (http://localhost:8001) on http://127.0.0.1:8090
+node build.mjs --dev && node serve.mjs    # http://127.0.0.1:8090
 ```
 
-Debug builds of the apps read `http://localhost:8090/directory/`.
+`serve.mjs` also answers `/api/v1/schools/<code>` from `schools.dev.json` (code `local` = http://localhost:8001),
+standing in for the Control Center. Debug builds of the apps look codes up at `http://localhost:8090/api/v1/schools/`.
