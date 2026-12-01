@@ -50,7 +50,6 @@ test('the terms of use exist in en/ar, link each other, and every footer links t
     assert.doesNotMatch(html, /DRAFT|مسودّة/, `${page} is final`);
   }
   for (const [page, href] of [
-    ['index.html', '/terms/'], ['ar/index.html', '/terms/ar/'],
     ['privacy/index.html', '/terms/'], ['privacy/ar/index.html', '/terms/ar/'],
     ['delete-account/index.html', '/terms/'], ['delete-account/ar/index.html', '/terms/ar/'],
   ]) {
@@ -77,4 +76,16 @@ test('the deletion form asks for a school code (en/ar), looks it up one code at 
   assert.match(js, /\$\{LOOKUP\}\$\{encodeURIComponent\(code\)\}/);
   assert.doesNotMatch(js, /index\.json|<option|createElement\('option'\)/);
   assert.match(js, /const TO = 'haidarmortada30@gmail\.com'/);
+});
+
+test('the home page (en/ar) forwards to demo.scoolyz.com; the other pages stay', () => {
+  const root = join(ROOT, 'site');
+  for (const page of ['index.html', 'ar/index.html']) {
+    const html = readFileSync(join(root, page), 'utf8');
+    assert.ok(html.includes('<meta http-equiv="refresh" content="0; url=https://demo.scoolyz.com/">'), page);
+    assert.ok(html.includes("location.replace('https://demo.scoolyz.com/')"), page);
+  }
+  for (const page of ['privacy/index.html', 'privacy/ar/index.html', 'terms/index.html', 'terms/ar/index.html', 'delete-account/index.html', 'delete-account/ar/index.html']) {
+    assert.doesNotMatch(readFileSync(join(root, page), 'utf8'), /http-equiv="refresh"/, page);
+  }
 });

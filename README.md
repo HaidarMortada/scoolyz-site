@@ -1,8 +1,9 @@
 # scoolyz.com
 
 The public site of Scoolyz, published by GitHub Pages: the **privacy policy**, the **terms of use**, the **account
-deletion** page, a home page, and the Windows app's releases. This repository is public and holds no secrets, no
-app source code (that is in the private SIMS repository) and **no list of schools**.
+deletion** page, and the Windows app's releases. This repository is public and holds no secrets, no
+app source code (that is in the private SIMS repository) and **no list of schools**. The home page (`/`, `/ar/`)
+only forwards to https://demo.scoolyz.com/.
 
 | Path | What |
 |---|---|
