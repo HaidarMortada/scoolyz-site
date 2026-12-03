@@ -8,10 +8,19 @@ import { downloadPage } from '../build.mjs';
 
 const ROOT = new URL('../', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 
-test('the repository lists no schools: no schools.json, no directory, no logos', () => {
+test('the repository lists no schools: no schools.json, no logos', () => {
   assert.equal(existsSync(join(ROOT, 'schools.json')), false);
-  assert.equal(existsSync(join(ROOT, 'site', 'directory')), false);
   assert.equal(existsSync(join(ROOT, 'site', 'logos')), false);
+});
+
+// Kept only for iOS 1.0.0: remove with site/directory/ after iOS 1.0.1 with the Control Center lookup is live.
+test('directory/ holds the demo school only, as iOS 1.0.0 reads it', () => {
+  const dir = join(ROOT, 'site', 'directory');
+  const demo = { code: 'demo', name: 'Scoolyz Demo School', name_ar: 'مدرسة سكوليز التجريبية', url: 'https://demo.scoolyz.com' };
+  const read = (file) => JSON.parse(readFileSync(join(dir, file), 'utf8'));
+  assert.deepEqual(readdirSync(dir).sort(), ['demo.json', 'index.json']);
+  assert.deepEqual(read('demo.json'), { ...demo, min_desktop_version: null, min_mobile_version: null });
+  assert.deepEqual(read('index.json'), { schools: [demo] });
 });
 
 test('the Windows download page forwards only to a scoolyz.com installer', () => {

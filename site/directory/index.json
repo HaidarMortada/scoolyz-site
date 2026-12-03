@@ -1,0 +1,10 @@
+{
+  "schools": [
+    {
+      "code": "demo",
+      "name": "Scoolyz Demo School",
+      "name_ar": "مدرسة سكوليز التجريبية",
+      "url": "https://demo.scoolyz.com"
+    }
+  ]
+}

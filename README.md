@@ -22,6 +22,10 @@ The apps find a school by its **code only**, one code at a time, from the Scooly
 Nothing public lists which schools use Scoolyz: no file in this repository, no page of the site. Never add school
 names, codes or logos here.
 
+**directory/ is kept only for iOS 1.0.0 — remove after iOS 1.0.1 with the Control Center lookup is live.**
+`site/directory/demo.json` and `site/directory/index.json` hold the demo school and nothing else; never add another
+school to them. When removing them, also remove their test in `test/build.test.mjs`.
+
 ## First-time setup (once)
 
 ### 1. The GitHub repository
