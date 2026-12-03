@@ -8,7 +8,7 @@ only forwards to https://demo.scoolyz.com/.
 | Path | What |
 |---|---|
 | `site/` | The pages, published as they are (`/`, `/ar/`, `/privacy/`, `/privacy/ar/`, `/terms/`, `/terms/ar/`, `/delete-account/`, `/delete-account/ar/`, `/404.html`) |
-| `site/updates/` | Windows releases: `latest.json`, the installer, its `.sig` (none yet) |
+| `site/updates/` | Windows releases: `latest.json`, the installer, its `.sig` |
 | `build.mjs` | Builds `_site/`: the pages + `/download/windows/` |
 | `test/build.test.mjs` | Checks the site and the build (`node --test test/build.test.mjs`) |
 | `serve.mjs` | A local stand-in for testing the apps (`node build.mjs --dev && node serve.mjs`) |
